@@ -12,7 +12,11 @@ import {
     getSelectedStops,
     setSelectedStops
 } from "./routeForm.js";
-import { showRouteImportModal } from "./routeImport.js";
+import {
+    downloadRouteBackup,
+    showRouteBackupRestoreModal,
+    showRouteImportModal,
+} from "./routeImport.js?v=20261217routebackup1";
 import { getStops } from "./stopsApi.js";
 
 import {
@@ -444,8 +448,29 @@ function renderHero() {
                     </button>
 
                     <button
+                        id="export-route-backup-btn"
+                        class="secondary-btn export-btn"
+                        type="button"
+                    >
+
+                        ↓ Export Full Backup
+
+                    </button>
+
+                    <button
+                        id="restore-route-backup-btn"
+                        class="secondary-btn export-btn"
+                        type="button"
+                    >
+
+                        ↺ Restore Backup
+
+                    </button>
+
+                    <button
                         id="import-route-btn"
                         class="secondary-btn export-btn"
+                        type="button"
                     >
 
                         📄 Import Excel
@@ -1068,6 +1093,42 @@ function bindToolbarEvents(root) {
         });
 
     }
+    /* ----------------------------------------------------------
+    Lossless route backup
+    ---------------------------------------------------------- */
+
+    root.querySelector("#export-route-backup-btn")?.addEventListener("click", async event => {
+
+        const button = event.currentTarget;
+
+        button.disabled = true;
+
+        try {
+
+            await downloadRouteBackup();
+
+        } finally {
+
+            button.disabled = false;
+
+        }
+
+    });
+
+    root.querySelector("#restore-route-backup-btn")?.addEventListener("click", () => {
+
+        showRouteBackupRestoreModal(async () => {
+
+            await Promise.all([loadRoutes(), loadBuses(), loadDrivers()]);
+
+            calculateStatistics();
+
+            refreshUI(root);
+
+        });
+
+    });
+
     /* ----------------------------------------------------------
     Import Excel
     ---------------------------------------------------------- */

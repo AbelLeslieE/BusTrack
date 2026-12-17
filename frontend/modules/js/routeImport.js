@@ -20,9 +20,243 @@ const API = {
 
     PREVIEW : "/api/routes/preview",
 
-    IMPORT : "/api/routes/import"
+    IMPORT : "/api/routes/import",
+
+    BACKUP_EXPORT : "/api/routes/backup/export",
+
+    BACKUP_PREVIEW : "/api/routes/backup/preview",
+
+    BACKUP_RESTORE : "/api/routes/backup/restore"
 
 };
+
+export async function downloadRouteBackup(){
+
+    try{
+
+        const response = await fetch(API.BACKUP_EXPORT);
+
+        if(!response.ok){
+
+            const error = await response.json().catch(() => ({}));
+
+            throw new Error(error.detail || "Unable to export the route backup.");
+
+        }
+
+        const blob = await response.blob();
+
+        const disposition = response.headers.get("Content-Disposition") || "";
+
+        const filename = disposition.match(/filename="?([^";]+)"?/i)?.[1] || "BusTrack-routes.xlsx";
+
+        const url = URL.createObjectURL(blob);
+
+        const link = document.createElement("a");
+
+        link.href = url;
+
+        link.download = filename;
+
+        document.body.appendChild(link);
+
+        link.click();
+
+        link.remove();
+
+        URL.revokeObjectURL(url);
+
+        Modal.success({
+
+            title:"Route Backup Exported",
+
+            subtitle:"All routes, ordered stops, assignments, geofences, schedules, and saved map paths are in the downloaded workbook."
+
+        });
+
+    }
+
+    catch(error){
+
+        Modal.error({ title:"Export Failed", subtitle:error.message });
+
+    }
+
+}
+
+export function showRouteBackupRestoreModal(onSuccess = null){
+
+    let selectedFile = null;
+
+    let previewLoaded = false;
+
+    Modal.form({
+
+        eyebrow:"ROUTE BACKUP",
+
+        title:"Restore Routes",
+
+        subtitle:"Restore a complete BusTrack route backup. Existing matching route and stop codes will be updated safely.",
+
+        size:"lg",
+
+        submitText:"Restore Backup",
+
+        content:`
+
+            <div class="route-import-wrapper route-backup-restore">
+
+                <section class="import-upload-card">
+
+                    <div class="upload-icon">↺</div>
+
+                    <div class="upload-content">
+
+                        <h3>BusTrack Route Backup</h3>
+
+                        <p>Select the .xlsx file previously exported from this Routes module.</p>
+
+                        <input id="route-backup-file" type="file" accept=".xlsx" hidden>
+
+                        <button id="choose-backup-btn" class="primary-btn" type="button">Choose Backup File</button>
+
+                        <div id="selected-backup-file" class="selected-file">No file selected</div>
+
+                    </div>
+
+                </section>
+
+                <section id="backup-preview-area" class="preview-area">
+
+                    <div class="preview-placeholder">Select a BusTrack route backup to verify it before restoring.</div>
+
+                </section>
+
+            </div>`,
+
+        onOpen(){
+
+            const modal = document.querySelector(".modal");
+
+            const input = modal?.querySelector("#route-backup-file");
+
+            modal?.querySelector("#choose-backup-btn")?.addEventListener("click", () => input?.click());
+
+            input?.addEventListener("change", async event => {
+
+                selectedFile = event.target.files?.[0] || null;
+
+                previewLoaded = false;
+
+                if(!selectedFile) return;
+
+                modal.querySelector("#selected-backup-file").textContent = selectedFile.name;
+
+                const preview = modal.querySelector("#backup-preview-area");
+
+                preview.innerHTML = `<div class="preview-loading">Verifying complete route backup…</div>`;
+
+                const body = new FormData();
+
+                body.append("file", selectedFile);
+
+                try{
+
+                    const response = await fetch(API.BACKUP_PREVIEW, { method:"POST", body });
+
+                    const result = await response.json();
+
+                    if(!response.ok) throw new Error(result.detail || "Backup verification failed.");
+
+                    previewLoaded = true;
+
+                    preview.innerHTML = `
+
+                        <div class="preview-summary route-backup-summary">
+
+                            <div class="summary-card"><span>Routes</span><h2>${escapeHtml(result.routes)}</h2></div>
+
+                            <div class="summary-card"><span>Ordered Stops</span><h2>${escapeHtml(result.route_stops)}</h2></div>
+
+                            <div class="summary-card"><span>Saved Paths</span><h2>${escapeHtml(result.traced_routes)}</h2></div>
+
+                            <div class="summary-card"><span>Map Points</span><h2>${escapeHtml(result.geometry_points)}</h2></div>
+
+                        </div>
+
+                        <div class="preview-ready"><strong>Backup verified.</strong><span>Route codes, stop codes, assignments, schedules, geofences, ordered stops, and map paths are ready to restore.</span></div>`;
+
+                }
+
+                catch(error){
+
+                    preview.innerHTML = `<div class="preview-error">${escapeHtml(error.message)}</div>`;
+
+                }
+
+            });
+
+        },
+
+        async onSubmit(){
+
+            if(!selectedFile || !previewLoaded){
+
+                Modal.warning({ title:"Verified Backup Required", subtitle:"Choose and verify a BusTrack route backup before restoring." });
+
+                return false;
+
+            }
+
+            const body = new FormData();
+
+            body.append("file", selectedFile);
+
+            try{
+
+                const response = await fetch(API.BACKUP_RESTORE, { method:"POST", body });
+
+                const result = await response.json();
+
+                if(!response.ok) throw new Error(result.detail || "Unable to restore the route backup.");
+
+                const warnings = [
+
+                    ...(result.unmatched_buses || []).map(value => `Bus ${value} was not found`),
+
+                    ...(result.unmatched_drivers || []).map(value => `Driver ${value} was not found`),
+
+                ];
+
+                Modal.success({
+
+                    title:"Routes Restored",
+
+                    subtitle:warnings.length ? `Route data was restored. ${warnings.join("; ")}.` : "Every route and its complete saved details were restored successfully.",
+
+                    content:`<div class="import-summary"><div class="summary-card"><span>Routes Created</span><h2>${escapeHtml(result.routes_created)}</h2></div><div class="summary-card"><span>Routes Updated</span><h2>${escapeHtml(result.routes_updated)}</h2></div><div class="summary-card"><span>Stops Restored</span><h2>${escapeHtml(result.route_stops_restored)}</h2></div><div class="summary-card"><span>Paths Restored</span><h2>${escapeHtml(result.traces_restored)}</h2></div></div>`
+
+                });
+
+                if(typeof onSuccess === "function") await onSuccess();
+
+                return true;
+
+            }
+
+            catch(error){
+
+                Modal.error({ title:"Restore Failed", subtitle:error.message });
+
+                return false;
+
+            }
+
+        }
+
+    });
+
+}
 
 /* ==========================================================================
    MODULE STATE

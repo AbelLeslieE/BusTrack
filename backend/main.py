@@ -45,6 +45,7 @@ from backend.routes.bus_documents import router as bus_documents_router
 from backend.routes.routes import router as route_router
 from backend.routes.stops import router as stop_router
 from backend.routes.route_import import router as route_import_router
+from backend.routes.route_backup import router as route_backup_router
 from backend.routes.route_stops import router as route_stop_router
 from backend.routes.users import router as users_router
 from backend.routes.gps import router as gps_router
@@ -315,6 +316,7 @@ app.include_router(driver_router)
 app.include_router(route_router)
 app.include_router(stop_router)
 app.include_router(route_import_router)
+app.include_router(route_backup_router)
 app.include_router(route_stop_router)
 app.include_router(users_router)
 app.include_router(student_router)

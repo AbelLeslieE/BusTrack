@@ -1016,6 +1016,71 @@
 
 }
 
+.toolbar-actions .secondary-btn:disabled{
+    cursor:wait;
+    opacity:.6;
+    transform:none;
+}
+
+.route-import-wrapper{
+    display:grid;
+    gap:18px;
+}
+
+.import-upload-card{
+    display:flex;
+    align-items:center;
+    gap:18px;
+    padding:20px;
+    border:1px solid rgba(111,207,255,.18);
+    border-radius:18px;
+    background:rgba(16,48,82,.24);
+}
+
+.upload-icon{
+    display:grid;
+    flex:0 0 54px;
+    width:54px;
+    height:54px;
+    place-items:center;
+    border-radius:16px;
+    background:linear-gradient(135deg,rgba(62,189,239,.28),rgba(135,102,255,.24));
+    color:#dff8ff;
+    font-size:1.6rem;
+}
+
+.upload-content{display:grid;gap:8px;min-width:0;}
+.upload-content h3,.upload-content p{margin:0;}
+.upload-content p{color:#a9bed8;font-size:.85rem;line-height:1.5;}
+.selected-file{color:#91dff5;font-size:.78rem;overflow-wrap:anywhere;}
+.preview-area{min-height:110px;}
+.preview-placeholder,.preview-loading,.preview-error,.preview-ready{
+    display:grid;
+    gap:5px;
+    padding:18px;
+    border:1px solid rgba(156,194,226,.16);
+    border-radius:15px;
+    background:rgba(7,28,55,.28);
+    color:#b7cbe2;
+}
+.preview-error{border-color:rgba(255,114,138,.3);color:#ffc1cb;}
+.preview-ready{border-color:rgba(83,224,174,.26);color:#b9f5dd;}
+.preview-ready span{color:#a9c8c0;font-size:.8rem;line-height:1.5;}
+.preview-summary,.import-summary{
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:10px;
+    margin-bottom:12px;
+}
+.summary-card{
+    padding:14px;
+    border:1px solid rgba(118,200,238,.16);
+    border-radius:14px;
+    background:rgba(21,65,104,.24);
+}
+.summary-card span{color:#9db8d1;font-size:.7rem;text-transform:uppercase;}
+.summary-card h2{margin:5px 0 0;color:#f4fbff;font-size:1.45rem;}
+
 /* ==========================================================
    BUTTONS
 ========================================================== */
@@ -1247,6 +1312,10 @@
         justify-content:center;
 
     }
+
+    .preview-summary,.import-summary{grid-template-columns:repeat(2,minmax(0,1fr));}
+
+    .import-upload-card{align-items:flex-start;}
 
 }
 /* ===================================================================

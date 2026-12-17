@@ -68,7 +68,7 @@ const adminModules = {
 
     routes: {
         title: "Routes",
-        load: () => import("../modules/js/routes.js")
+        load: () => import("../modules/js/routes.js?v=20261217routebackup1")
     },
 
     assignments: {
@@ -346,7 +346,7 @@ function applyModuleStyles(moduleName) {
 
     const styles = [loadStylesheet(
         "active-module-styles",
-        `/static/modules/css/${styleModuleName}.css?v=${styleModuleName === "routeStudio" ? "20261117geofence1" : styleModuleName === "stops" ? "20261117busstops1" : styleModuleName === "traceAssignment" ? "20261116providertrace1" : styleModuleName === "live_tracking" ? "20261125bussearch1" : styleModuleName === "technicianDashboard" ? "20261105pagination1" : styleModuleName === "providerHealth" ? "20261105portals1" : "20261103providerdelay1"}`
+        `/static/modules/css/${styleModuleName}.css?v=${styleModuleName === "routeStudio" ? "20261117geofence1" : styleModuleName === "stops" ? "20261117busstops1" : styleModuleName === "routes" ? "20261217routebackup1" : styleModuleName === "traceAssignment" ? "20261116providertrace1" : styleModuleName === "live_tracking" ? "20261125bussearch1" : styleModuleName === "technicianDashboard" ? "20261105pagination1" : styleModuleName === "providerHealth" ? "20261105portals1" : "20261103providerdelay1"}`
     )];
 
     // Driver shared styles
